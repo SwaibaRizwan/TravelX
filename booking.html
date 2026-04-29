@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Favicon --> 
+    <link rel="icon" href="public/logo.png" type="image">
+    <title>Booking</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body { background: #f8f9fa; }
+
+        .booking-card {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .sticky-box {
+            position: sticky;
+            top: 100px;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .btn-book {
+            background: #1e3932;
+            color: yellow;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .btn-book:hover {
+            background: #163028;
+            color: white;
+        }
+
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .price {
+            color: #e63946;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-5">
+    <div class="row g-4">
+
+        <!-- LEFT: FORM -->
+        <div class="col-lg-7">
+            <div class="card booking-card p-4 shadow-sm">
+
+                <h4 id="bookingTitle" class="mb-4">Book Your Trip</h4>
+
+                <!-- Personal Info -->
+                <h6 class="section-title">Personal Information</h6>
+                <input type="text" class="form-control mb-3" placeholder="Full Name">
+                <input type="email" class="form-control mb-3" placeholder="Email Address">
+                <input type="tel" class="form-control mb-4" placeholder="Phone Number">
+
+                <!-- Travel Details -->
+                <h6 class="section-title">Travel Details</h6>
+                <input type="date" class="form-control mb-3">
+
+                <label class="form-label">Number of Travelers</label>
+                <input type="number" id="travelers" class="form-control mb-4" value="1" min="1">
+
+                <!-- Payment -->
+                <h6 class="section-title">Payment Details</h6>
+                <input type="text" class="form-control mb-3" placeholder="Card Number">
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control mb-3" placeholder="Expiry Date">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" class="form-control mb-3" placeholder="CVV">
+                    </div>
+                </div>
+
+                <!-- Button -->
+               <a href="success.html#confirmation-page" id="confirmBtn" class="btn btn-book w-100 mt-3">
+                  Confirm Booking
+                </a>
+
+                <p class="text-muted small text-center mt-3">
+                    Secure booking • No hidden charges • Instant confirmation
+                </p>
+
+            </div>
+        </div>
+
+        <!-- RIGHT: SUMMARY -->
+        <div class="col-lg-5">
+            <div class="card booking-card p-3 shadow-sm sticky-box">
+
+                <img id="tripImage" src="" class="img-fluid rounded mb-3" alt="Trip Image">
+
+                <h5 id="tripTitle"></h5>
+                <p id="tripDetails" class="text-muted"></p>
+
+                <hr>
+
+                <div class="d-flex justify-content-between">
+                    <span>Price per person</span>
+                    <span>$<span id="pricePerPerson"></span></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <span>Travelers</span>
+                    <span id="travelerCount">1</span>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between">
+                    <strong>Total</strong>
+                    <strong class="price">$<span id="totalPrice"></span></strong>
+                </div>
+
+                <p class="small text-muted mt-2">
+                    Best value experience • Taxes included
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- JS -->
+<script>
+/* =========================
+   TRIPS DATA (Your System)
+========================= */
+const trips = {
+    baku: {
+        title: "Baku Cultural Escape",
+        price: 399,
+        details: "4 Days • Old City • Flame Towers • Caspian Views",
+        image: "public/baku.png.jpg"
+    },
+    dubai: {
+        title: "Dubai Adventure Escape",
+        price: 599,
+        details: "5 Days • 4 Nights • Desert Safari • Skyline Views",
+        image: "public/dubai-destinations.jpg"
+    },
+    turkey: {
+        title: "Turkey Heritage Journey",
+        price: 699,
+        details: "6 Days • Istanbul • Cappadocia",
+        image: "public/turkey booking.jpg"
+    },
+    london: {
+        title: "London City Break",
+        price: 799,
+        details: "5 Days • Museums • Thames • Culture",
+        image: "public/london.jpg"
+    },
+    maldives: {
+        title: "Maldives Luxury Escape",
+        price: 899,
+        details: "4 Days • Beaches • Resorts • Relaxation",
+        image: "public/maldives.jpg"
+    }
+};
+
+/* =========================
+   GET TRIP FROM URL
+========================= */
+const params = new URLSearchParams(window.location.search);
+const tripId = params.get("id");
+const trip = trips[tripId];
+
+if (!trip) {
+    document.body.innerHTML = "<h2 style='text-align:center;margin-top:50px;'>Trip not found</h2>";
+}
+
+/* =========================
+   INJECT DATA
+========================= */
+document.getElementById("bookingTitle").textContent = "Book Your " + trip.title;
+document.getElementById("tripTitle").textContent = trip.title;
+document.getElementById("tripDetails").textContent = trip.details;
+document.getElementById("pricePerPerson").textContent = trip.price;
+document.getElementById("tripImage").src = trip.image;
+
+/* =========================
+   PRICE CALCULATION
+========================= */
+const travelersInput = document.getElementById("travelers");
+const totalPrice = document.getElementById("totalPrice");
+const travelerCount = document.getElementById("travelerCount");
+
+function updateTotal() {
+    let count = parseInt(travelersInput.value);
+
+    if (isNaN(count) || count < 1) {
+        count = 1;
+        travelersInput.value = 1;
+    }
+
+    travelerCount.textContent = count;
+    totalPrice.textContent = count * trip.price;
+}
+
+travelersInput.addEventListener("input", updateTotal);
+updateTotal();
+
+const confirmBtn = document.getElementById("confirmBtn");
+
+confirmBtn.addEventListener("click", function () {
+    const name = document.querySelector("input[type='text']").value;
+    const travelers = document.getElementById("travelers").value;
+    const total = document.getElementById("totalPrice").textContent;
+
+    // get trip info (already loaded)
+    const tripName = trip.title;
+
+    // build URL with data
+    const url = `success.html?name=${encodeURIComponent(name)}&trip=${encodeURIComponent(tripName)}&people=${travelers}&total=${total}`;
+
+    window.location.href = url;
+});
+</script>
+</body>
+</html>
